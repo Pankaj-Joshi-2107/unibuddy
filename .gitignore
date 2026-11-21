@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+
+# Course PDFs and extracted text stay on this computer.
+data/*.pdf
+data/*.txt
+data/*.chunks.json
