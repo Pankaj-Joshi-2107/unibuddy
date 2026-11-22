@@ -1,4 +1,5 @@
 .venv/
+.env
 __pycache__/
 *.py[cod]
 
@@ -6,3 +7,5 @@ __pycache__/
 data/*.pdf
 data/*.txt
 data/*.chunks.json
+data/*.embeddings.json
+data/chroma_db/
