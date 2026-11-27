@@ -1,0 +1,41 @@
+[
+  {
+    "question": "What is artificial intelligence?",
+    "expected_chunks": [
+      {"page": 1, "chunk": 1}
+    ]
+  },
+  {
+    "question": "How does machine learning learn from examples?",
+    "expected_chunks": [
+      {"page": 1, "chunk": 2}
+    ]
+  },
+  {
+    "question": "What is deep learning used for?",
+    "expected_chunks": [
+      {"page": 1, "chunk": 3}
+    ]
+  },
+  {
+    "question": "What can generative AI create?",
+    "expected_chunks": [
+      {"page": 1, "chunk": 3},
+      {"page": 1, "chunk": 5}
+    ]
+  },
+  {
+    "question": "What are the risks of artificial intelligence?",
+    "expected_chunks": [
+      {"page": 1, "chunk": 4}
+    ]
+  },
+  {
+    "question": "What is the capital of Japan?",
+    "expected_chunks": []
+  },
+  {
+    "question": "Who invented the telephone?",
+    "expected_chunks": []
+  }
+]
