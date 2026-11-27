@@ -1,5 +1,7 @@
 # UniBuddy — Smart Librarian
 
+![UniBuddy — Your Smart Librarian](assets/unibuddy-banner.png)
+
 UniBuddy will grow into a question-answering assistant for course PDFs. We are building it a feature at a time and learning each concept when the project needs it.
 
 ## Day 1 milestone: PDF to text
