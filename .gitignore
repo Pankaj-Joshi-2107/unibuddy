@@ -9,3 +9,4 @@ data/*.txt
 data/*.chunks.json
 data/*.embeddings.json
 data/chroma_db/
+data/uploads/

@@ -26,11 +26,17 @@ unibuddy/
 │   ├── store_vectors.py  # Save vectors in a local database
 │   ├── search_chunks.py  # Retrieve chunks related to a question
 │   ├── answer_question.py # Draft an answer from retrieved chunks
+│   ├── document_pipeline.py # Run the existing PDF steps for browser uploads
+│   ├── document_library.py  # List and remove indexed documents
 │   ├── evaluate_search.py # Check retrieval with known questions
 │   └── app.py            # Browser question-and-answer page
+├── assets/               # UniBuddy logo, assistant art, and banner
 ├── tests/
 │   ├── test_answer_question.py # Check answer citation validation
-│   ├── test_app.py        # Check browser page and empty-question behavior
+│   ├── test_app.py        # Check dashboard controls and navigation
+│   ├── test_document_pipeline.py # Check upload processing orchestration
+│   ├── test_document_library.py # Check listing and safe removal
+│   ├── test_store_vectors.py # Check document metadata and old CLI behavior
 │   └── search_cases.json # Example questions and expected chunks
 ├── requirements.txt      # Python libraries this project needs
 ├── requirements-local.txt # Local models, Chroma, and the browser UI
@@ -279,7 +285,13 @@ In live testing, the Japan question returned the fallback as expected. The AI-ri
 
 ## Day 12 milestone: ask questions in a browser
 
-The Streamlit page gives UniBuddy a simple form: type a question, choose how many passages to retrieve, and press **Ask UniBuddy**. It calls the same `run_question` function as the terminal program, so the search, distance check, Ollama request, and citation validation stay in one place. Expand **Show retrieved passages** to inspect what was used.
+The Streamlit page gives UniBuddy a simple form: type a question, choose how many passages to retrieve, and press **Ask UniBuddy**. It calls the same `run_question` function as the terminal program, so the search, distance check, Ollama request, and citation validation stay in one place.
+
+The Streamlit dashboard uses a light navy-and-purple theme from `.streamlit/config.toml` plus custom CSS; no extra UI packages are needed. The supplied logo is used in the sidebar, and a crop of its robot artwork is the assistant illustration. In the **Documents** view, drop in one text-based PDF and select **Process and add to library**. The app runs the existing extraction, chunking, local FastEmbed, and Chroma scripts in order. Each status label reflects a real step; the completion message uses the page and chunk counts produced by that pipeline.
+
+Uploads and generated files stay under `data/uploads/`, which Git ignores. **Remove** asks for confirmation, deletes only the selected document's indexed passages, and removes only files saved by browser upload. PDFs added manually through the command line are removed from the index but their source files are left untouched. Scanned PDFs need OCR, which is not included.
+
+On the **Ask UniBuddy** view, suggested questions fill the composer, **Send** submits the question, and the transcript shows real retrieved passages and page/chunk references. Expand **Copy answer** to use Streamlit's built-in copy control. Recent conversations live only in Streamlit session state; they are not saved after a session ends. The dashboard does not include an embedded PDF page viewer, so verify answers by inspecting the shown source passages.
 
 Install the local project dependencies, including Streamlit:
 
@@ -381,9 +393,9 @@ git status
 git commit -m "Complete UniBuddy PDF assistant capstone"
 ```
 
-Known limits: UniBuddy currently uses a local text-based PDF and one Chroma collection; scanned-PDF OCR, PDF uploading in the browser, multiple document selection, and production deployment are not implemented. Citation validation checks that a cited passage was retrieved, not that it proves every statement. Retrieval evaluation uses a small hand-written question set.
+Known limits: scanned-PDF OCR, an embedded PDF page viewer, conversations saved between sessions, and production deployment are not implemented. Browser uploads are processed one at a time and require selectable PDF text. Citation validation checks that a cited passage was retrieved, not that it proves every statement. Retrieval evaluation uses a small hand-written question set.
 
-Final local check: the search evaluation found expected chunks for 5/5 answerable examples at top-k 5 and abstained for both unanswerable examples; all 17 unit and UI tests passed. These checks cover the current sample PDF, not all documents or every possible question.
+Final local check: the search evaluation found expected chunks for 5/5 answerable examples at top-k 5 and abstained for both unanswerable examples; all 27 unit and UI tests passed. These checks cover the current sample PDF, not all documents or every possible question.
 
 ## Official reference
 

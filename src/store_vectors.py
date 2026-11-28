@@ -21,6 +21,18 @@ def main() -> None:
         type=Path,
         help="JSON file created by embed_chunks.py",
     )
+    parser.add_argument(
+        "--source-name",
+        help="PDF filename to show as the source (defaults to the embeddings filename)",
+    )
+    parser.add_argument(
+        "--document-id",
+        help="Unique document identifier used to keep chunk IDs separate",
+    )
+    parser.add_argument(
+        "--uploaded-path",
+        help="Project-relative path to the PDF uploaded through the browser",
+    )
     args = parser.parse_args()
 
     try:
@@ -52,10 +64,23 @@ def main() -> None:
     if not isinstance(provider, str) or not isinstance(model, str):
         parser.error("The embeddings file must identify its provider and model.")
 
-    source_name = args.embeddings_path.name
+    source_name = args.source_name or args.embeddings_path.name
     suffix = ".chunks.embeddings.json"
-    if source_name.endswith(suffix):
+    if not args.source_name and source_name.endswith(suffix):
         source_name = source_name[: -len(suffix)] + ".pdf"
+    if Path(source_name).name != source_name or Path(source_name).suffix.lower() != ".pdf":
+        parser.error("--source-name must be a PDF filename, not a path.")
+    document_id = args.document_id or source_name
+    uploaded_path = args.uploaded_path
+    if uploaded_path and Path(uploaded_path).is_absolute():
+        parser.error("--uploaded-path must be a project-relative path.")
+    if uploaded_path:
+        upload_root = (PROJECT_FOLDER / "data" / "uploads").resolve()
+        resolved_upload = (PROJECT_FOLDER / uploaded_path).resolve()
+        try:
+            resolved_upload.relative_to(upload_root)
+        except ValueError:
+            parser.error("--uploaded-path must point inside data/uploads.")
 
     client = chromadb.PersistentClient(path=str(DATABASE_FOLDER))
     collection = client.get_or_create_collection(
@@ -87,16 +112,18 @@ def main() -> None:
     for chunk in chunks:
         page_number = int(chunk["page"])
         chunk_number = int(chunk["chunk"])
-        ids.append(f"{source_name}-page-{page_number}-chunk-{chunk_number}")
+        ids.append(f"{document_id}-page-{page_number}-chunk-{chunk_number}")
         documents.append(chunk["text"])
         vectors.append(chunk["embedding"])
-        metadatas.append(
-            {
-                "source": source_name,
-                "page": page_number,
-                "chunk": chunk_number,
-            }
-        )
+        chunk_metadata = {
+            "source": source_name,
+            "page": page_number,
+            "chunk": chunk_number,
+            "document_id": document_id,
+        }
+        if uploaded_path:
+            chunk_metadata["uploaded_path"] = uploaded_path
+        metadatas.append(chunk_metadata)
 
     collection.upsert(
         ids=ids,
